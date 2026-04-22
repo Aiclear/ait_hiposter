@@ -4,7 +4,7 @@
     import TrashCan from "carbon-icons-svelte/lib/TrashCan.svelte";
     import Edit from "carbon-icons-svelte/lib/Edit.svelte";
     import Send from "carbon-icons-svelte/lib/Send.svelte";
-    import Refresh from "carbon-icons-svelte/lib/Refresh.svelte";
+    import Reset from "carbon-icons-svelte/lib/Reset.svelte";
     import ChevronLeft from "carbon-icons-svelte/lib/ChevronLeft.svelte";
     import ChevronRight from "carbon-icons-svelte/lib/ChevronRight.svelte";
     
@@ -127,7 +127,7 @@
             <div class="sidebar-header">
                 <h3>历史记录</h3>
                 <div class="header-actions">
-                    <Button kind="ghost" size="small" icon={Refresh} on:click={refreshHistory} title="刷新" />
+                    <Button kind="ghost" size="small" icon={Reset} on:click={refreshHistory} title="刷新" />
                     {#if history.length > 0}
                         <Button kind="danger--ghost" size="small" on:click={handleClearAll}>清空</Button>
                     {/if}
