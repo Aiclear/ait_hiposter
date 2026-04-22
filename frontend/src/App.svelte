@@ -7,6 +7,11 @@
   import Head from "./Head.svelte";
   import Request from "./Request.svelte";
   import Response from "./Response.svelte";
+  import {
+    executeAllAssertions,
+    saveAssertions,
+    loadAssertions,
+  } from "./utils/assertionEngine.js";
 
   let method;
   let url = "";
@@ -24,6 +29,12 @@
   let isLoading = false;
   let isError = false;
   let errMsg = "";
+
+  let assertions = [];
+  let assertionResults = [];
+  let assertionSummary = null;
+  let currentResponse = null;
+
   $: {
     let s = "";
     for (const v of params) {
@@ -37,6 +48,33 @@
     }
     args = s;
   }
+
+  $: {
+    if (url && url.trim() !== "") {
+      const baseUrl = getBaseUrl(url);
+      const savedAssertions = loadAssertions(baseUrl);
+      if (savedAssertions.length > 0 && assertions.length === 0) {
+        assertions = savedAssertions;
+      }
+    }
+  }
+
+  $: {
+    if (url && url.trim() !== "") {
+      const baseUrl = getBaseUrl(url);
+      saveAssertions(baseUrl, assertions);
+    }
+  }
+
+  function getBaseUrl(fullUrl) {
+    try {
+      const urlObj = new URL(fullUrl);
+      return `${urlObj.protocol}//${urlObj.host}${urlObj.pathname}`;
+    } catch {
+      return fullUrl.split("?")[0];
+    }
+  }
+
   function updateArgs() {
     url = url.split("?")[0] + args;
   }
@@ -49,6 +87,8 @@
     isError = false;
     btnValue = "Sending";
     result = "";
+    assertionResults = [];
+    assertionSummary = null;
     let start = new Date().getTime();
     Run(method, url, bodyContent, contentType, headers)
       .then((res) => {
@@ -59,15 +99,10 @@
         responseStatus = res.httpStatus;
         responseContentType = res.contentType;
         responseHeaders = res.headers;
-        // if (responseContentType.startsWith("application/json")) {
-        //   let jsonPretty = JSON.parse(res.bodyContent);
+        currentResponse = res;
+        result = res.bodyContent;
 
-        //   // let jsonPretty = res.bodyContent;
-
-        //   return (result = jsonPretty);
-        // } else {
-        return (result = res.bodyContent);
-        // }
+        runAssertions(res);
       })
       .catch((e) => {
         isLoading = false;
@@ -75,10 +110,31 @@
         btnValue = "Send";
         console.log(e);
         errMsg = e.toString();
+        assertionResults = [];
+        assertionSummary = null;
       });
   }
 
-  let options = ["Params", "Headers", "Body"];
+  function runAssertions(response) {
+    if (assertions.length === 0) {
+      assertionResults = [];
+      assertionSummary = null;
+      return;
+    }
+
+    const { results, allPassed, passedCount, failedCount, totalCount } =
+      executeAllAssertions(assertions, response);
+
+    assertionResults = results;
+    assertionSummary = {
+      allPassed,
+      passedCount,
+      failedCount,
+      totalCount,
+    };
+  }
+
+  let options = ["Params", "Headers", "Body", "Assertions"];
   let selectIndex = 0;
 </script>
 
@@ -105,6 +161,9 @@
       bind:headers
       bind:params
       bind:selectIndex
+      bind:assertions
+      bind:assertionResults
+      responseData={currentResponse}
     />
     <Response
       slot="b"
@@ -116,6 +175,8 @@
       {isLoading}
       {isError}
       {errMsg}
+      {assertionSummary}
+      {assertionResults}
     />
   </SplitPane>
 </main>
