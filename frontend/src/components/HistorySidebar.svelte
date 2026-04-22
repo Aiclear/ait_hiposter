@@ -127,7 +127,7 @@
             <div class="sidebar-header">
                 <h3>历史记录</h3>
                 <div class="header-actions">
-                    <Button kind="ghost" size="small" icon={Reset} on:click={refreshHistory} title="刷新" />
+                    <Button kind="ghost" size="small" icon={Reset} on:click={refreshHistory} iconDescription="刷新" />
                     {#if history.length > 0}
                         <Button kind="danger--ghost" size="small" on:click={handleClearAll}>清空</Button>
                     {/if}
@@ -157,7 +157,7 @@
                                     kind="ghost" 
                                     size="small" 
                                     icon={Send} 
-                                    title="重新发送"
+                                    iconDescription="重新发送"
                                     on:click={(e) => {
                                         e.stopPropagation();
                                         handleResend(item);
@@ -167,14 +167,14 @@
                                     kind="ghost" 
                                     size="small" 
                                     icon={Edit} 
-                                    title="编辑"
+                                    iconDescription="编辑"
                                     on:click={(e) => handleEdit(item, e)}
                                 />
                                 <Button 
                                     kind="ghost" 
                                     size="small" 
                                     icon={TrashCan} 
-                                    title="删除"
+                                    iconDescription="删除"
                                     on:click={(e) => handleDelete(item, e)}
                                 />
                             </div>
@@ -257,10 +257,14 @@
         align-items: stretch;
     }
     
+    .sidebar-container:not(.open) {
+        transform: translateX(-320px);
+    }
+    
     .toggle-btn {
-        position: absolute;
+        position: fixed;
+        left: 320px;
         top: 50%;
-        right: -24px;
         transform: translateY(-50%);
         width: 24px;
         height: 60px;
@@ -273,7 +277,12 @@
         align-items: center;
         justify-content: center;
         z-index: 1001;
-        transition: background 0.2s;
+        transition: background 0.2s, left 0.3s ease;
+    }
+    
+    .sidebar-container:not(.open) .toggle-btn {
+        left: 0;
+        border-radius: 0 4px 4px 0;
     }
     
     .toggle-btn:hover {
@@ -438,9 +447,5 @@
         outline: none;
         border-color: #4c9fe9;
         box-shadow: 0 0 0 2px rgba(76, 159, 233, 0.2);
-    }
-    
-    :global(.sidebar-container:not(.open)) {
-        transform: translateX(-320px);
     }
 </style>
