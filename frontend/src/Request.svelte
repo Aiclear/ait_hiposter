@@ -5,8 +5,9 @@
     import Body from "./requests/Body.svelte";
     import Headers from "./requests/Headers.svelte";
     import Params from "./requests/Params.svelte";
+    import Environment from "./components/Environment.svelte";
 
-    let options = ["Params", "Headers", "Body"];
+    let options = ["Params", "Headers", "Body", "Environment"];
     export let selectIndex = 0;
     $: selectOption = options[selectIndex];
     export let bodyContent;
@@ -27,6 +28,9 @@
     {#if selectOption == "Params"}
         <legend>Query Params</legend>
         <Params on:click bind:params />
+    {/if}
+    {#if selectOption == "Environment"}
+        <Environment />
     {/if}
 </div>
 
