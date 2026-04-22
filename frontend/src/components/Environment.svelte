@@ -14,12 +14,21 @@
     let showDeleteConfirm = false;
     let deleteEnvId = null;
 
-    $: currentEnv = $currentEnvironment;
     $: envs = $environmentStore.environments;
-    $: selectedEnvId = $environmentStore.currentEnvironmentId;
-
-    function selectEnvironment(id) {
-        environmentStore.selectEnvironment(id);
+    $: currentEnv = $currentEnvironment;
+    
+    let selectedEnvId = $environmentStore.currentEnvironmentId;
+    
+    $: {
+        if (selectedEnvId && selectedEnvId !== $environmentStore.currentEnvironmentId) {
+            environmentStore.selectEnvironment(selectedEnvId);
+        }
+    }
+    
+    $: {
+        if ($environmentStore.currentEnvironmentId && $environmentStore.currentEnvironmentId !== selectedEnvId) {
+            selectedEnvId = $environmentStore.currentEnvironmentId;
+        }
     }
 
     function addEnvironment() {
@@ -83,7 +92,6 @@
             <Select
                 labelText="选择环境"
                 bind:value={selectedEnvId}
-                on:change={(e) => selectEnvironment(e.detail.value)}
                 style="width: 200px;"
             >
                 {#each envs as env}
@@ -126,7 +134,7 @@
     {#if currentEnv}
         <div class="variables-section">
             <h4>环境变量 ({currentEnv.name})</h4>
-            <p class="hint">在请求中使用 {'{{'}}variableName{'}}'} 来引用这些变量</p>
+            <p class="hint">在请求中使用 {'{{variableName}}'} 来引用这些变量</p>
             
             <div class="variables-table">
                 <div class="table-header">
