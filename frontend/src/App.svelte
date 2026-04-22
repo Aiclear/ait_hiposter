@@ -7,6 +7,8 @@
   import Head from "./Head.svelte";
   import Request from "./Request.svelte";
   import Response from "./Response.svelte";
+  import HistorySidebar from "./components/HistorySidebar.svelte";
+  import { saveToHistory } from "./utils/historyStore.js";
 
   let method;
   let url = "";
@@ -41,6 +43,36 @@
     url = url.split("?")[0] + args;
   }
 
+  function saveCurrentToHistory() {
+    saveToHistory({
+      method: method,
+      url: url,
+      bodyContent: bodyContent,
+      contentType: contentType,
+      headers: headers ? [...headers] : [],
+      params: params ? [...params] : []
+    });
+  }
+
+  function handleSelectHistory(item) {
+    method = item.method || "";
+    url = item.url || "";
+    bodyContent = item.bodyContent || "";
+    contentType = item.contentType || "application/none";
+    headers = item.headers ? [...item.headers] : [{ id: 0, key: "", value: "" }];
+    params = item.params ? [...item.params] : [{ id: 0, key: "", value: "" }];
+  }
+
+  function handleResendHistory(item) {
+    method = item.method || "";
+    url = item.url || "";
+    bodyContent = item.bodyContent || "";
+    contentType = item.contentType || "application/none";
+    headers = item.headers ? [...item.headers] : [{ id: 0, key: "", value: "" }];
+    params = item.params ? [...item.params] : [{ id: 0, key: "", value: "" }];
+    run();
+  }
+
   function run() {
     if (method.length == 0 || url.length == 0) {
       return;
@@ -59,6 +91,7 @@
         responseStatus = res.httpStatus;
         responseContentType = res.contentType;
         responseHeaders = res.headers;
+        saveCurrentToHistory();
         // if (responseContentType.startsWith("application/json")) {
         //   let jsonPretty = JSON.parse(res.bodyContent);
 
@@ -80,10 +113,23 @@
 
   let options = ["Params", "Headers", "Body"];
   let selectIndex = 0;
+  let isSidebarOpen = true;
+
+  function handleSidebarToggle(event) {
+    isSidebarOpen = event.detail.isOpen;
+  }
 </script>
 
+<HistorySidebar 
+  bind:isOpen={isSidebarOpen}
+  onSelectHistory={handleSelectHistory} 
+  onResendHistory={handleResendHistory} 
+  on:toggle={handleSidebarToggle}
+/>
+
 <main
-  style="position: absolute; margin-left: 1%; margin-right:20px;height:98%; min-width:98%"
+  class="main-content"
+  class:sidebar-open={isSidebarOpen}
 >
   <Head on:click={run} bind:theMethod={method} {btnValue} bind:url />
   <ContentSwitcher
@@ -121,4 +167,17 @@
 </main>
 
 <style>
+  .main-content {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 10px;
+    bottom: 10px;
+    min-width: auto;
+    transition: left 0.3s ease;
+  }
+  
+  .main-content.sidebar-open {
+    left: 340px;
+  }
 </style>
