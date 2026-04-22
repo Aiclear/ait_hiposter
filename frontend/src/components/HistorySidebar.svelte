@@ -255,17 +255,16 @@
         z-index: 1000;
         display: flex;
         align-items: stretch;
+        transition: left 0.3s ease;
     }
     
     .sidebar-container:not(.open) {
-        transform: translateX(-320px);
+        left: -320px;
     }
     
     .toggle-btn {
         position: fixed;
-        left: 320px;
         top: 50%;
-        transform: translateY(-50%);
         width: 24px;
         height: 60px;
         background: #393939;
@@ -280,8 +279,14 @@
         transition: background 0.2s, left 0.3s ease;
     }
     
+    .sidebar-container.open .toggle-btn {
+        left: 320px;
+        transform: translateY(-50%);
+    }
+    
     .sidebar-container:not(.open) .toggle-btn {
         left: 0;
+        transform: translateY(-50%);
         border-radius: 0 4px 4px 0;
     }
     
