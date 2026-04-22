@@ -7,6 +7,9 @@
   import Head from "./Head.svelte";
   import Request from "./Request.svelte";
   import Response from "./Response.svelte";
+  import { currentVariables, replaceVariables } from "./stores/environment.js";
+  
+  $: variables = $currentVariables;
 
   let method;
   let url = "";
@@ -50,7 +53,33 @@
     btnValue = "Sending";
     result = "";
     let start = new Date().getTime();
-    Run(method, url, bodyContent, contentType, headers)
+    
+    const resolvedUrl = replaceVariables(url, variables);
+    const resolvedBodyContent = replaceVariables(bodyContent, variables);
+    const resolvedHeaders = headers ? headers.map(h => ({
+      ...h,
+      key: replaceVariables(h.key, variables),
+      value: replaceVariables(h.value, variables)
+    })) : headers;
+    const resolvedParams = params ? params.map(p => ({
+      ...p,
+      key: replaceVariables(p.key, variables),
+      value: replaceVariables(p.value, variables)
+    })) : params;
+    
+    let resolvedArgs = "";
+    for (const v of resolvedParams) {
+      if (v.key != "") {
+        if (resolvedArgs == "") {
+          resolvedArgs += "?" + v.key + "=" + v.value;
+        } else {
+          resolvedArgs += "&" + v.key + "=" + v.value;
+        }
+      }
+    }
+    const finalUrl = resolvedUrl.split("?")[0] + resolvedArgs;
+    
+    Run(method, finalUrl, resolvedBodyContent, contentType, resolvedHeaders)
       .then((res) => {
         let end = new Date().getTime();
         time = end - start + "ms";
@@ -78,7 +107,7 @@
       });
   }
 
-  let options = ["Params", "Headers", "Body"];
+  let options = ["Params", "Headers", "Body", "Environment"];
   let selectIndex = 0;
 </script>
 
