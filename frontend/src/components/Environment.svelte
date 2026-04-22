@@ -17,17 +17,11 @@
     $: envs = $environmentStore.environments;
     
     let selectedEnvId = $environmentStore.currentEnvironmentId;
-    $: currentEnv = $environmentStore.environments?.find(env => env.id === $environmentStore.currentEnvironmentId) || null;
+    $: currentEnv = envs?.find(env => env.id === selectedEnvId) || null;
     
     $: {
         if (selectedEnvId && selectedEnvId !== $environmentStore.currentEnvironmentId) {
             environmentStore.selectEnvironment(selectedEnvId);
-        }
-    }
-    
-    $: {
-        if ($environmentStore.currentEnvironmentId && $environmentStore.currentEnvironmentId !== selectedEnvId) {
-            selectedEnvId = $environmentStore.currentEnvironmentId;
         }
     }
 
