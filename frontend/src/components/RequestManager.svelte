@@ -4,12 +4,7 @@
         Button,
         TextInput,
         Modal,
-        ComboBox,
-        NumberInput,
         InlineNotification,
-        Tabs,
-        Tab,
-        TabContent,
         Select,
         SelectItem,
     } from "carbon-components-svelte";
@@ -17,7 +12,6 @@
     import Edit from "carbon-icons-svelte/lib/Edit.svelte";
     import Delete from "carbon-icons-svelte/lib/TrashCan.svelte";
     import Play from "carbon-icons-svelte/lib/PlayFilled.svelte";
-    import Copy from "carbon-icons-svelte/lib/Copy.svelte";
     import {
         CreateRequest,
         UpdateRequest,
@@ -357,29 +351,39 @@
     </div>
     <div class="form-section">
         <div class="method-url-row">
-            <Select
-                bind:selected={newRequestMethod}
-                labelText="Method"
-            >
-                {#each methods as m}
-                    <SelectItem value={m} text={m} />
-                {/each}
-            </Select>
-            <TextInput
-                bind:value={newRequestUrl}
-                labelText="URL"
-                placeholder="https://example.com/api"
-                required
-            />
+            <div class="select-wrapper">
+                <label class="field-label">Method</label>
+                <Select
+                    noLabel
+                    size="sm"
+                    bind:selected={newRequestMethod}
+                >
+                    {#each methods as m}
+                        <SelectItem value={m} />
+                    {/each}
+                </Select>
+            </div>
+            <div class="text-input-wrapper">
+                <label class="field-label">URL</label>
+                <TextInput
+                    hideLabel
+                    labelText="URL"
+                    size="sm"
+                    bind:value={newRequestUrl}
+                    placeholder="https://example.com/api"
+                />
+            </div>
         </div>
     </div>
     <div class="form-section">
+        <label class="field-label">Content Type</label>
         <Select
+            noLabel
+            size="sm"
             bind:selected={newRequestContentType}
-            labelText="Content Type"
         >
             {#each contentTypes as ct}
-                <SelectItem value={ct} text={ct} />
+                <SelectItem value={ct} />
             {/each}
         </Select>
     </div>
@@ -470,28 +474,39 @@
     </div>
     <div class="form-section">
         <div class="method-url-row">
-            <Select
-                bind:selected={editRequestMethod}
-                labelText="Method"
-            >
-                {#each methods as m}
-                    <SelectItem value={m} text={m} />
-                {/each}
-            </Select>
-            <TextInput
-                bind:value={editRequestUrl}
-                labelText="URL"
-                placeholder="https://example.com/api"
-            />
+            <div class="select-wrapper">
+                <label class="field-label">Method</label>
+                <Select
+                    noLabel
+                    size="sm"
+                    bind:selected={editRequestMethod}
+                >
+                    {#each methods as m}
+                        <SelectItem value={m} />
+                    {/each}
+                </Select>
+            </div>
+            <div class="text-input-wrapper">
+                <label class="field-label">URL</label>
+                <TextInput
+                    hideLabel
+                    labelText="URL"
+                    size="sm"
+                    bind:value={editRequestUrl}
+                    placeholder="https://example.com/api"
+                />
+            </div>
         </div>
     </div>
     <div class="form-section">
+        <label class="field-label">Content Type</label>
         <Select
+            noLabel
+            size="sm"
             bind:selected={editRequestContentType}
-            labelText="Content Type"
         >
             {#each contentTypes as ct}
-                <SelectItem value={ct} text={ct} />
+                <SelectItem value={ct} />
             {/each}
         </Select>
     </div>
@@ -674,13 +689,20 @@
         gap: 16px;
     }
 
-    .method-url-row :global(.bx--select) {
-        width: 150px;
+    .select-wrapper {
         flex-shrink: 0;
+        width: 120px;
     }
 
-    .method-url-row :global(.bx--text-input-wrapper) {
+    .text-input-wrapper {
         flex: 1;
+    }
+
+    .field-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 12px;
     }
 
     .section-label {

@@ -4,7 +4,8 @@
         Button,
         TextInput,
         Modal,
-        ComboBox,
+        Select,
+        SelectItem,
         NumberInput,
         InlineNotification,
     } from "carbon-components-svelte";
@@ -250,15 +251,15 @@
         placeholder="Enter folder name"
     />
     <div style="margin-top: 16px;">
-        <ComboBox
-            items={[
-                { id: "sequential", text: "Sequential" },
-                { id: "parallel", text: "Parallel" },
-            ]}
-            bind:selectedItem={editExecutionMode}
-            label="Execution Mode"
-            placeholder="Select execution mode"
-        />
+        <label class="field-label">Execution Mode</label>
+        <Select
+            noLabel
+            size="sm"
+            bind:selected={editExecutionMode}
+        >
+            <SelectItem value="sequential" />
+            <SelectItem value="parallel" />
+        </Select>
     </div>
     {#if editExecutionMode === "parallel"}
         <div style="margin-top: 16px;">
@@ -379,5 +380,12 @@
         top: 20px;
         right: 20px;
         z-index: 1000;
+    }
+
+    .field-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 12px;
     }
 </style>

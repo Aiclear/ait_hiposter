@@ -85,43 +85,47 @@
     <Tab label="Collections" />
 
     <svelte:fragment slot="content">
-      <TabContent>
-        <Head on:click={run} bind:theMethod={method} {btnValue} bind:url />
-        <ContentSwitcher
-          style="min-width:300px; max-width:600px; font-size: 15px;height:35px;"
-          size="sm"
-          bind:selectedIndex={selectIndex}
-        >
-          {#each options as op}
-            <Switch text={op} />
-          {/each}
-        </ContentSwitcher>
+      <TabContent style="height: 100%;">
+        <div class="single-request-container">
+          <Head on:click={run} bind:theMethod={method} {btnValue} bind:url />
+          <ContentSwitcher
+            style="min-width:300px; max-width:600px; font-size: 15px;height:35px;"
+            size="sm"
+            bind:selectedIndex={selectIndex}
+          >
+            {#each options as op}
+              <Switch text={op} />
+            {/each}
+          </ContentSwitcher>
 
-        <SplitPane pos={50} fixed={false} min={40} max={60} buffer={100}>
-          <Request
-            slot="a"
-            on:click={updateArgs}
-            bind:bodyContent
-            bind:contentType
-            bind:headers
-            bind:params
-            bind:selectIndex
-          />
-          <Response
-            slot="b"
-            bind:result
-            {responseStatus}
-            {time}
-            {responseHeaders}
-            {responseContentType}
-            {isLoading}
-            {isError}
-            {errMsg}
-          />
-        </SplitPane>
+          <div class="split-pane-wrapper">
+            <SplitPane pos={50} fixed={false} min={40} max={60} buffer={100}>
+              <Request
+                slot="a"
+                on:click={updateArgs}
+                bind:bodyContent
+                bind:contentType
+                bind:headers
+                bind:params
+                bind:selectIndex
+              />
+              <Response
+                slot="b"
+                bind:result
+                {responseStatus}
+                {time}
+                {responseHeaders}
+                {responseContentType}
+                {isLoading}
+                {isError}
+                {errMsg}
+              />
+            </SplitPane>
+          </div>
+        </div>
       </TabContent>
 
-      <TabContent>
+      <TabContent style="height: 100%;">
         <div class="collections-layout">
           <div class="left-panel">
             <FolderManager />
@@ -139,9 +143,20 @@
 </main>
 
 <style>
+  .single-request-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .split-pane-wrapper {
+    flex: 1;
+    min-height: 0;
+  }
+
   .collections-layout {
     display: flex;
-    height: calc(100vh - 120px);
+    height: calc(100vh - 80px);
     margin-top: 16px;
   }
 

@@ -161,7 +161,7 @@
                                                 <strong>{result.requestName}</strong>
                                             </StructuredListCell>
                                             <StructuredListCell class="url-cell">
-                                                {result.URL}
+                                                {result.url}
                                             </StructuredListCell>
                                             <StructuredListCell>
                                                 {formatDuration(result.durationMs)}
@@ -205,9 +205,9 @@
 
                                 <div class="response-url">
                                     <span class="label">URL:</span>
-                                    <span class="value">{selectedResult.URL}</span>
+                                    <span class="value">{selectedResult.url}</span>
                                     <CopyButton 
-                                        on:click={() => copyToClipboard(selectedResult.URL)}
+                                        on:click={() => copyToClipboard(selectedResult.url)}
                                         style="margin-left: 8px;"
                                     />
                                 </div>
