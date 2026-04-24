@@ -254,6 +254,8 @@ func (a *App) UpdateFolder(id string, name string, executionMode string, paralle
 		return Folder{}, err
 	}
 
+	updatedFolder.Requests = a.getRequestsByIDs(updatedFolder.RequestIDs)
+
 	return updatedFolder, nil
 }
 
